@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: content-service-migrations
+  labels:
+    app: content-service
+    tier: migration
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+      - name: migrations
+        image: ${DOCKER_REGISTRY:-ecolearn}/content-service:${VERSION:-latest}
+        imagePullPolicy: IfNotPresent
+        command: ["npm", "run", "migrate:up"]
+        env:
+        - name: NODE_ENV
+          value: ${NODE_ENV:-production}
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: content-service-secrets
+              key: database-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: content-service-secrets
+              key: redis-url
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 200m
+            memory: 512Mi
+        volumeMounts:
+        - name: migration-scripts
+          mountPath: /app/migrations
+      restartPolicy: Never
+      imagePullSecrets:
+      - name: docker-registry-credentials
+      volumes:
+      - name: migration-scripts
+        configMap:
+          name: content-service-migrations
+          defaultMode: 0755
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: content-service-migrations
+data:
+  # This would be populated with migration scripts during the build process
+  # Example:
+  # 001-initial-schema.sql: |
+  #   CREATE TABLE IF NOT EXISTS content (
+  #     id SERIAL PRIMARY KEY,
+  #     title VARCHAR(255) NOT NULL,
+  #     body TEXT NOT NULL,
+  #     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  #   );
+  #   -- Add more SQL migrations here

@@ -1,0 +1,201 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  # Auth Service
+  - name: auth-service
+    url: http://auth-service:3000
+    routes:
+      - name: auth-routes
+        paths:
+          - /auth
+          - /auth/
+          - /auth/register
+          - /auth/login
+          - /auth/refresh
+          - /auth/verify
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE]
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          policy: local
+          hide_client_headers: false
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+          headers: ["Content-Type", "Authorization"]
+
+  # Content Service
+  - name: content-service
+    url: http://content-service:3000
+    routes:
+      - name: content-routes
+        paths:
+          - /content
+          - /content/
+          - /content/(?<path>.*)
+        strip_path: true
+        methods: [GET, POST, PUT, DELETE]
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["Authorization"]
+          key_in_header: true
+          hide_credentials: true
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+          headers: ["Content-Type", "Authorization"]
+      - name: request-transformer
+        config:
+          add:
+            headers:
+              - "X-User-Id:$(headers['x-authenticated-user-id'])"
+
+  # AI Service
+  - name: ai-service
+    url: http://ai-service:3000
+    routes:
+      - name: ai-routes
+        paths:
+          - /ai
+          - /ai/
+          - /ai/(?<path>.*)
+        strip_path: true
+        methods: [GET, POST]
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["Authorization"]
+          key_in_header: true
+          hide_credentials: true
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "OPTIONS"]
+          headers: ["Content-Type", "Authorization"]
+
+  # Gamification Service
+  - name: gamification-service
+    url: http://gamification-service:3000
+    routes:
+      - name: gamification-routes
+        paths:
+          - /gamification
+          - /gamification/
+          - /gamification/(?<path>.*)
+        strip_path: true
+        methods: [GET, POST, PUT, DELETE]
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["Authorization"]
+          key_in_header: true
+          hide_credentials: true
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+          headers: ["Content-Type", "Authorization"]
+
+  # IoT Service
+  - name: iot-service
+    url: http://iot-service:3000
+    routes:
+      - name: iot-routes
+        paths:
+          - /iot
+          - /iot/
+          - /iot/(?<path>.*)
+        strip_path: true
+        methods: [GET, POST]
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["x-api-key"]
+          key_in_header: true
+          hide_credentials: true
+      - name: rate-limiting
+        config:
+          minute: 300
+          policy: local
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "OPTIONS"]
+          headers: ["Content-Type", "x-api-key"]
+
+  # Blockchain Service
+  - name: blockchain-service
+    url: http://blockchain-service:3000
+    routes:
+      - name: blockchain-routes
+        paths:
+          - /blockchain
+          - /blockchain/
+          - /blockchain/(?<path>.*)
+        strip_path: true
+        methods: [GET, POST]
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["Authorization"]
+          key_in_header: true
+          hide_credentials: true
+      - name: rate-limiting
+        config:
+          minute: 30
+          policy: local
+      - name: cors
+        config:
+          origins: ["*"]
+          methods: ["GET", "POST", "OPTIONS"]
+          headers: ["Content-Type", "Authorization"]
+
+# Global plugins
+plugins:
+  - name: correlation-id
+    enabled: true
+    config:
+      header_name: X-Request-ID
+      generator: uuid
+      echo_downstream: true
+
+  - name: request-transformer
+    config:
+      add:
+        headers:
+          - "X-Request-Id:$(headers['x-request-id'])"
+
+  - name: http-log
+    config:
+      http_endpoint: http://logstash:8080
+      method: POST
+      timeout: 1000
+      keepalive: 1000
+      flush_timeout: 2
+      retry_count: 5
+      queue_size: 1
+      strategy: "post"
+      custom_fields:
+        service: "${{service.name}}"
+        route: "${{route.name}}"
+        consumer: "${{consumer.username}}"
+        latencies:
+          kong: "%{KONG_LATENCY}"
+          proxy: "%{LATENCY}"
+          request: "%{REQUEST_TIME}"
+        client_ip: "%{CLIENT_IP}"
+        started_at: "%{STARTED_AT}"
+        upstream_uri: "%{UPSTREAM_URI}"
+        upstream_status: "%{UPSTREAM_STATUS}"
+        request_uri: "%{REQUEST_URI}"
+        request_method: "%{REQUEST_METHOD}"

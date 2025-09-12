@@ -1,0 +1,66 @@
+{
+  "name": "ecolearn-ai-platform",
+  "version": "1.0.0",
+  "description": "Next-Generation Gamified Environmental Education Platform",
+  "main": "index.js",
+  "scripts": {
+    "dev": "docker-compose up --build",
+    "start": "docker-compose up",
+    "stop": "docker-compose down",
+    "clean": "docker-compose down -v --remove-orphans",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd backend && npm run test:all",
+    "test:frontend": "cd frontend && npm run test:all",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd backend && npm run build:all",
+    "build:frontend": "cd frontend && npm run build:all",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
+    "format": "prettier --write .",
+    "setup": "npm run setup:backend && npm run setup:frontend",
+    "setup:backend": "cd backend && npm run setup:all",
+    "setup:frontend": "cd frontend && npm run setup:all",
+    "db:migrate": "cd backend/database && npm run migrate",
+    "db:seed": "cd backend/database && npm run seed",
+    "deploy:staging": "npm run build && npm run deploy:staging:run",
+    "deploy:production": "npm run build && npm run deploy:production:run"
+  },
+  "keywords": [
+    "environmental-education",
+    "artificial-intelligence",
+    "gamification",
+    "reinforcement-learning",
+    "blockchain",
+    "iot",
+    "sustainability",
+    "education-technology"
+  ],
+  "author": "EcoLearn AI Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ecolearn-ai-platform.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/ecolearn-ai-platform/issues"
+  },
+  "homepage": "https://github.com/your-username/ecolearn-ai-platform#readme",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.45.0",
+    "eslint-config-prettier": "^8.8.0",
+    "eslint-plugin-react": "^7.33.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "workspaces": [
+    "backend/*",
+    "frontend/*"
+  ]
+}
