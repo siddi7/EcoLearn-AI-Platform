@@ -49,16 +49,16 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
     - name: Set up Node.js
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with:
         node-version: '18.x'
         cache: 'npm'
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
       with:
         python-version: '3.10'
         cache: 'pip'
@@ -90,23 +90,26 @@ jobs:
     name: Build and Push Docker Images
     needs: test
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ["auth-service", "content-service", "ai-service"]
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v2
+      uses: docker/setup-buildx-action@v3
 
     - name: Login to Docker Hub
-      uses: docker/login-action@v2
+      uses: docker/login-action@v3
       with:
         username: ${{ secrets.DOCKERHUB_USERNAME }}
         password: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Build and push
-      uses: docker/build-push-action@v4
+      uses: docker/build-push-action@v6
       with:
         context: .
         push: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
@@ -116,9 +119,6 @@ jobs:
         file: ./backend/${{ matrix.service }}/Dockerfile
       env:
         DOCKER_BUILDKIT: 1
-      strategy:
-        matrix:
-          service: ["auth-service", "content-service", "ai-service", "gamification-service", "iot-service", "blockchain-service"]
 
   deploy-staging:
     name: Deploy to Staging
@@ -128,7 +128,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       
     - name: Install kubectl
       uses: azure/k8s-set-context@v3
@@ -149,7 +149,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       
     - name: Install kubectl
       uses: azure/k8s-set-context@v3

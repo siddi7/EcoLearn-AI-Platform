@@ -51,8 +51,10 @@ class AssessmentItem:
     rubric: Optional[Dict[str, Any]] = None
     environmental_topic: Optional[str] = None
     cognitive_level: Optional[str] = None  # remember, understand, apply, analyze, evaluate, create
-    estimated_time: Optional[int] = None  # in seconds@da
-taclass
+    estimated_time: Optional[int] = None  # in seconds
+
+
+@dataclass
 class StudentResponse:
     """Student response to assessment item"""
     student_id: str
@@ -162,8 +164,10 @@ class BayesianKnowledgeTracing:
         """Get current knowledge probability for a skill"""
         if student_id in self.knowledge_states and skill in self.knowledge_states[student_id]:
             return self.knowledge_states[student_id][skill]
-        return self.prior_knowledgeclass I
-temResponseTheory:
+        return self.prior_knowledge
+
+
+class ItemResponseTheory:
     """
     Item Response Theory for adaptive testing
     
@@ -298,8 +302,10 @@ temResponseTheory:
                 max_information = information
                 best_item = item
         
-        return best_itemcla
-ss AssessmentAgent:
+        return best_item
+
+
+class AssessmentAgent:
     """
     Assessment Agent - Core MARL Agent #3
     
@@ -534,7 +540,8 @@ ss AssessmentAgent:
         except Exception as e:
             logger.error(f"Assessment creation failed: {e}")
             raise 
-   async def _extract_skills_from_objectives(self, learning_objectives: List[str]) -> List[str]:
+
+    async def _extract_skills_from_objectives(self, learning_objectives: List[str]) -> List[str]:
         """Extract environmental skills from learning objectives"""
         skills = []
         
@@ -750,8 +757,9 @@ ss AssessmentAgent:
         base_time = base_times.get(question_type, 60)
         multiplier = cognitive_multipliers.get(cognitive_level, 1.0)
         
-        return int(base_time * multiplier)    asy
-nc def process_response(self, session_id: str, response_data: Dict[str, Any]) -> Dict[str, Any]:
+        return int(base_time * multiplier)
+
+    async def process_response(self, session_id: str, response_data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Process student response and provide feedback
         
@@ -1057,8 +1065,9 @@ nc def process_response(self, session_id: str, response_data: Dict[str, Any]) ->
             session.items_administered
         )
         
-        return next_item 
-   async def _generate_final_results(self, session: AssessmentSession) -> Dict[str, Any]:
+        return next_item
+
+    async def _generate_final_results(self, session: AssessmentSession) -> Dict[str, Any]:
         """Generate final assessment results and recommendations"""
         
         # Calculate overall performance
